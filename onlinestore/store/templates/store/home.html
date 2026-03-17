@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Store</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .top-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .top-controls input {
+            padding: 10px;
+            width: 260px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .cart-btn {
+            background: #f59e0b;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .main {
+            display: flex;
+            gap: 20px;
+            width: 95%;
+            margin: 20px auto;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            height: fit-content;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+        }
+
+        .sidebar label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .sidebar input,
+        .sidebar select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .products-area {
+            flex: 1;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding-bottom: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+
+        .card a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 15px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .price {
+            color: green;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .rating {
+            color: goldenrod;
+            margin: 8px 0;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Online Store</h1>
+
+        <div class="top-controls">
+            <input type="text" id="searchInput" placeholder="Search by product name">
+            <a href="/cart/" class="cart-btn">Cart (<span id="cartCount">0</span>)</a>
+        </div>
+    </header>
+
+    <div class="main">
+        <div class="sidebar">
+            <h2>Filters</h2>
+
+            <label for="categoryFilter">Category</label>
+            <input type="text" id="categoryFilter" placeholder="Example: Electronics">
+
+            <label for="subcategoryFilter">Subcategory</label>
+            <input type="text" id="subcategoryFilter" placeholder="Example: Phones">
+
+            <label for="brandFilter">Brand</label>
+            <input type="text" id="brandFilter" placeholder="Example: Apple">
+
+            <label for="priceFilter">Max Price</label>
+            <input type="number" id="priceFilter" placeholder="Example: 1000">
+
+            <label for="ratingFilter">Minimum Rating</label>
+            <select id="ratingFilter">
+                <option value="">Any</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+                <option value="5">5</option>
+            </select>
+        </div>
+
+        <div class="products-area">
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const productsGrid = document.getElementById("productsGrid");
+        const searchInput = document.getElementById("searchInput");
+        const categoryFilter = document.getElementById("categoryFilter");
+        const subcategoryFilter = document.getElementById("subcategoryFilter");
+        const brandFilter = document.getElementById("brandFilter");
+        const priceFilter = document.getElementById("priceFilter");
+        const ratingFilter = document.getElementById("ratingFilter");
+
+        async function loadCartCount() {
+            const response = await fetch("/api/cart/");
+            const data = await response.json();
+
+            let count = 0;
+            for (let item of data.items) {
+                count += item.quantity;
+            }
+
+            document.getElementById("cartCount").textContent = count;
+        }
+
+        async function loadProducts() {
+            let url = "/api/products/?";
+
+            if (searchInput.value) {
+                url += "search=" + encodeURIComponent(searchInput.value) + "&";
+            }
+
+            if (categoryFilter.value) {
+                url += "category=" + encodeURIComponent(categoryFilter.value) + "&";
+            }
+
+            if (subcategoryFilter.value) {
+                url += "subcategory=" + encodeURIComponent(subcategoryFilter.value) + "&";
+            }
+
+            if (brandFilter.value) {
+                url += "brand=" + encodeURIComponent(brandFilter.value) + "&";
+            }
+
+            if (priceFilter.value) {
+                url += "price=" + encodeURIComponent(priceFilter.value) + "&";
+            }
+
+            if (ratingFilter.value) {
+                url += "rating=" + encodeURIComponent(ratingFilter.value) + "&";
+            }
+
+            const response = await fetch(url);
+            const products = await response.json();
+
+            productsGrid.innerHTML = "";
+
+            if (products.length === 0) {
+                productsGrid.innerHTML = `<div class="empty">No products found.</div>`;
+                return;
+            }
+
+            for (let product of products) {
+                productsGrid.innerHTML += `
+                    <div class="card">
+                        <a href="/product/${product.id}/">
+                            <img src="${product.image}" alt="${product.name}">
+                            <div class="card-content">
+                                <h3>${product.name}</h3>
+                                <div class="price">$${product.price}</div>
+                                <div class="rating">⭐ ${product.rating} (${product.review_count} reviews)</div>
+                            </div>
+                        </a>
+                        <div class="card-content" style="padding-top: 0;">
+                            <button class="btn" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function addToCart(productId) {
+            const response = await fetch(`/api/cart/add/${productId}/`, {
+                method: "POST"
+            });
+
+            const data = await response.json();
+            alert(data.message);
+            loadCartCount();
+        }
+
+        searchInput.addEventListener("input", loadProducts);
+        categoryFilter.addEventListener("input", loadProducts);
+        subcategoryFilter.addEventListener("input", loadProducts);
+        brandFilter.addEventListener("input", loadProducts);
+        priceFilter.addEventListener("input", loadProducts);
+        ratingFilter.addEventListener("change", loadProducts);
+
+        loadProducts();
+        loadCartCount();
+    </script>
+
+</body>
+</html>

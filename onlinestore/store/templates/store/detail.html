@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Detail</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .product-box {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 25px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .product-image {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .product-image img {
+            width: 100%;
+            max-width: 450px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .product-info h1 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            color: green;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .rating {
+            color: goldenrod;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .cart-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .review-btn {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .reviews-section {
+            margin-top: 25px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 25px;
+        }
+
+        .reviews-section h2 {
+            margin-top: 0;
+        }
+
+        .review-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 12px;
+            background: #fafafa;
+        }
+
+        .review-name {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .review-rating {
+            color: goldenrod;
+            margin-bottom: 8px;
+        }
+
+        .empty-reviews {
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 14px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal-content input,
+        .modal-content textarea,
+        .modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .submit-btn {
+            background: #2563eb;
+            color: white;
+            width: 100%;
+        }
+
+        .stars {
+            font-size: 32px;
+            color: #ccc;
+            margin-top: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stars span {
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .stars span.active {
+            color: gold;
+        }
+
+        @media (max-width: 800px) {
+            .product-box {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/">← Back to Products</a>
+        <a href="/cart/">Cart (<span id="cartCount">0</span>)</a>
+    </header>
+
+    <div class="container">
+        <div class="product-box">
+            <div class="product-image">
+                <img id="productImage" src="" alt="Product Image">
+            </div>
+
+            <div class="product-info">
+                <h1 id="productName">Loading...</h1>
+                <div class="price" id="productPrice">$0</div>
+                <div class="rating" id="productRating">⭐ 0</div>
+                <p class="description" id="productDescription">Loading product description...</p>
+
+                <div class="buttons">
+                    <button class="btn cart-btn" id="addToCartBtn">Add to Cart</button>
+                    <button class="btn review-btn" onclick="openModal()">Rate this Product</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="reviews-section">
+            <h2>Reviews</h2>
+            <div id="reviewsList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="reviewModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2>Add Your Review</h2>
+
+            <label>Rating</label>
+            <div class="stars" id="starRating">
+                <span onclick="setRating(1)">★</span>
+                <span onclick="setRating(2)">★</span>
+                <span onclick="setRating(3)">★</span>
+                <span onclick="setRating(4)">★</span>
+                <span onclick="setRating(5)">★</span>
+            </div>
+            <input type="hidden" id="reviewRating" value="0">
+
+            <label>First Name</label>
+            <input type="text" id="firstName" placeholder="Enter first name">
+
+            <label>Last Name</label>
+            <input type="text" id="lastName" placeholder="Enter last name">
+
+            <label>Review Text</label>
+            <textarea id="reviewText" rows="4" placeholder="Write your review"></textarea>
+
+            <button class="btn submit-btn" onclick="submitReview()">Submit Review</button>
+        </div>
+    </div>
+
+    <script>
+        const productId = "{{ product_id }}";
+
+        async function loadCartCount() {
+            const response = await fetch("/api/cart/");
+            const data = await response.json();
+
+            let count = 0;
+            for (let item of data.items) {
+                count += item.quantity;
+            }
+
+            document.getElementById("cartCount").textContent = count;
+        }
+
+        async function loadProduct() {
+            const response = await fetch(`/api/products/${productId}/`);
+            const product = await response.json();
+
+            document.getElementById("productImage").src = product.image;
+            document.getElementById("productImage").alt = product.name;
+            document.getElementById("productName").textContent = product.name;
+            document.getElementById("productPrice").textContent = `$${product.price}`;
+            document.getElementById("productRating").textContent = `⭐ ${product.rating} (${product.review_count} reviews)`;
+            document.getElementById("productDescription").textContent = product.description;
+
+            const reviewsList = document.getElementById("reviewsList");
+            reviewsList.innerHTML = "";
+
+            if (product.reviews.length === 0) {
+                reviewsList.innerHTML = `<p class="empty-reviews">No reviews yet.</p>`;
+                return;
+            }
+
+            for (let review of product.reviews) {
+                reviewsList.innerHTML += `
+                    <div class="review-card">
+                        <div class="review-name">${review.first_name} ${review.last_name}</div>
+                        <div class="review-rating">⭐ ${review.rating}</div>
+                        <div>${review.text}</div>
+                    </div>
+                `;
+            }
+        }
+
+        async function addToCart() {
+            const response = await fetch(`/api/cart/add/${productId}/`, {
+                method: "POST"
+            });
+
+            const data = await response.json();
+            alert(data.message);
+            loadCartCount();
+        }
+
+        function openModal() {
+            document.getElementById("reviewModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("reviewModal").style.display = "none";
+        }
+
+        function setRating(value) {
+            document.getElementById("reviewRating").value = value;
+
+            const stars = document.querySelectorAll("#starRating span");
+
+            stars.forEach((star, index) => {
+                if (index < value) {
+                    star.classList.add("active");
+                } else {
+                    star.classList.remove("active");
+                }
+            });
+        }
+
+        async function submitReview() {
+            const rating = document.getElementById("reviewRating").value;
+            const firstName = document.getElementById("firstName").value.trim();
+            const lastName = document.getElementById("lastName").value.trim();
+            const text = document.getElementById("reviewText").value.trim();
+
+            if (!rating || rating == "0" || !firstName || !lastName || !text) {
+                alert("Please fill in all fields and choose a star rating.");
+                return;
+            }
+
+            const response = await fetch(`/api/products/${productId}/add-review/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    rating: rating,
+                    first_name: firstName,
+                    last_name: lastName,
+                    text: text
+                })
+            });
+
+            const data = await response.json();
+            alert(data.message);
+
+            closeModal();
+
+            document.getElementById("firstName").value = "";
+            document.getElementById("lastName").value = "";
+            document.getElementById("reviewText").value = "";
+            document.getElementById("reviewRating").value = "0";
+            document.querySelectorAll("#starRating span").forEach(star => {
+                star.classList.remove("active");
+            });
+
+            loadProduct();
+        }
+
+        document.getElementById("addToCartBtn").addEventListener("click", addToCart);
+
+        loadProduct();
+        loadCartCount();
+    </script>
+
+</body>
+</html>
